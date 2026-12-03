@@ -3,7 +3,7 @@
    app.js is assembled from tools/src/p*.js by tools/assemble.py. */
 (function(){
 "use strict";
-var VERSION = "1.2.0";
+var VERSION = "1.2.1";
 var D = document, R = window.TW_RULES || [], CH = window.TW_CHARTS || [], SOP = window.TW_SOP || [], ER = window.TW_ERR || [];
 var BYN = {}; R.forEach(function(s, i){ s.i = i; BYN[s.n] = s; });
 var RB = R.filter(function(s){ return !s.b; }), PB = R.filter(function(s){ return s.b === "pb"; });
@@ -447,23 +447,23 @@ TABS.air = function(el){
   function card(id, title, ch, ref, body, btn){ return "<div class='card'><h2>" + title + " " + refA(ref) + " " + (ch ? chartA(ch, "chart") : "") + "</h2>" + body + "<div class='row' style='margin-top:8px'><button class='btn primary' data-roll='" + id + "'>" + (btn || "Roll") + "</button></div><div data-out='" + id + "' style='margin-top:6px'></div></div>"; }
   function render(){
     var h = "<div class='grid'>";
-    h += card("ac", "Air combat", "air-combat", "9.7",
-      "<div class='row'>" + inp("ac.rat", st.ac.rat, "Firing unit's air superiority rating (after halving)", 0, 5) + "<label class='f'>Round" + sel("ac.rd", st.ac.rd, [[1, "First round (air superiority vs air superiority)"], [2, "Second round (+1, vs strike/GA units)"]]) + "</label></div>" +
-      "<p class='small muted'>Highest rating fires first; equal ratings fire simultaneously. Two results on one unit combine (two H = quartered; SH + A in round two = SX) " + refA("9.7.3") + ". Stealth F-19/F-117 must be detected first.</p>", "Roll 1d6");
-    h += card("ad", "Air defense fire", "air-defense", "9.8",
-      "<div class='row'><label class='f'>Mission" + sel("ad.m", st.ad.m, Object.keys(ADFN).map(function(k){ return [k, ADFN[k]]; })) + "</label>" +
-      "<label class='chk'><input type='checkbox' data-m='ad.zoc'" + (st.ad.zoc ? " checked" : "") + "> Airborne assault landing in an enemy ZOC (+1) " + refA("12.4.2") + "</label></div>", "Roll 1d6");
-    h += card("st", "Stealth detection (F-19 / F-117)", null, "9.12.1", "<p class='small muted'>Roll whenever the Pact fires at a stealth unit, in air combat or air defense fire. 1-3 undetected (can't be fired on), 4-6 detected.</p>", "Roll 1d6");
+    h += card("sf", "Sixth Fleet withdrawal (start of maintenance)", null, "9.12.3", "<div class='row'>" + inp("sf.t", st.sf.t, "War turn", 2, 20) + "<label class='chk'><input type='checkbox' data-m='sf.bsf'" + (st.sf.bsf ? " checked" : "") + "> Black Sea Fleet has sortied (−1)</label></div>", "Roll 1d6");
+    h += card("mt", "Maintenance rolls (maintenance phase)", null, "9.2", "<div class='row'>" + inp("mt.r", st.mt.r, "Maintenance rating", 0, 6) + inp("mt.n", st.mt.n, "Units with that rating in the flown box", 1, 30) + "</div><p class='small muted'>Roll ≤ rating: back to the available box.</p>", "Roll maintenance");
     h += "<div class='card'><h2>Rating after weather and hits " + refA("14.2") + " " + refA("9.7.3") + "</h2><div class='row'>" + inp("hv.r", st.hv.r, "Printed rating", 0, 9) +
       "<label class='chk'><input type='checkbox' data-m='hv.aw'" + (st.hv.aw ? " checked" : "") + "> All-weather (circled)</label>" +
       "<label class='f'>Weather" + sel("hv.wx", st.hv.wx, [["clear","Clear"],["over","Overcast"],["storm","Storm"],["severe","Severe storm"]]) + "</label>" +
       inp("hv.h", st.hv.h, "Other halvings (H, SH, woods)", 0, 4) + "</div><div data-out='hv' style='margin-top:6px'></div></div>";
-    h += card("si", "Strike/interdiction damage", null, "9.5.3.2",
-      "<div class='row'>" + inp("si.r", st.si.r, "Strike rating (final)", 0, 9) + inp("si.n", st.si.n, "Ground units in the hex", 1, 12) + "</div><p class='small muted'>Each unit is attacked: roll the strike rating in dice, each 5 or 6 = 1 disruption. Leave a strike marker of that value in the hex for a full turn; units entering it are attacked too and lose 1 MP per hit.</p>", "Roll the strike");
+    h += card("ac", "Air combat", "air-combat", "9.7",
+      "<div class='row'>" + inp("ac.rat", st.ac.rat, "Firing unit's air superiority rating (after halving)", 0, 5) + "<label class='f'>Round" + sel("ac.rd", st.ac.rd, [[1, "First round"], [2, "Second round (+1)"]]) + "</label></div>" +
+      "<p class='small muted'>Highest rating fires first; equal ratings fire simultaneously. Two results on one unit combine (two H = quartered; SH + A in round two = SX) " + refA("9.7.3") + ". Stealth F-19/F-117 must be detected first.</p>", "Roll 1d6");
+    h += card("st", "Stealth detection (F-19 / F-117)", null, "9.12.1", "<p class='small muted'>Roll whenever the Pact fires at a stealth unit, in air combat or air defense fire. 1-3 undetected (can't be fired on), 4-6 detected.</p>", "Roll 1d6");
+    h += card("ad", "Air defense fire", "air-defense", "9.8",
+      "<div class='row'><label class='f'>Mission" + sel("ad.m", st.ad.m, Object.keys(ADFN).map(function(k){ return [k, ADFN[k]]; })) + "</label>" +
+      "<label class='chk'><input type='checkbox' data-m='ad.zoc'" + (st.ad.zoc ? " checked" : "") + "> Airborne assault landing in an enemy ZOC (+1) " + refA("12.4.2") + "</label></div>", "Roll 1d6");
     h += card("ls", "Logistical strike", null, "9.5.3.1.1", "<div class='row'>" + inp("ls.r", st.ls.r, "Strike rating (final)", 0, 9) + "</div><p class='small muted'>Roll the strike rating in dice, total ÷ 2 rounded down = enemy stacking points unsupplied in that theater.</p>", "Roll the strike");
     h += card("rc", "Runway cratering", null, "9.5.3.1.2", "<div class='row'>" + inp("rc.r", st.rc.r, "Strike rating (final)", 0, 9) + "</div><p class='small muted'>Each 4 or 5 = 1 crater; each 6 = 1 air unit destroyed on the runway (taken at random from the available box next maintenance phase).</p>", "Roll the strike");
-    h += card("mt", "Maintenance rolls", null, "9.2", "<div class='row'>" + inp("mt.r", st.mt.r, "Maintenance rating", 0, 6) + inp("mt.n", st.mt.n, "Units with that rating in the flown box", 1, 30) + "</div><p class='small muted'>Roll ≤ rating: back to the available box.</p>", "Roll maintenance");
-    h += card("sf", "Sixth Fleet withdrawal", null, "9.12.3", "<div class='row'>" + inp("sf.t", st.sf.t, "War turn", 2, 20) + "<label class='chk'><input type='checkbox' data-m='sf.bsf'" + (st.sf.bsf ? " checked" : "") + "> Black Sea Fleet has sortied (−1)</label></div>", "Roll 1d6");
+    h += card("si", "Strike/interdiction damage", null, "9.5.3.2",
+      "<div class='row'>" + inp("si.r", st.si.r, "Strike rating (final)", 0, 9) + inp("si.n", st.si.n, "Ground units in the hex", 1, 12) + "</div><p class='small muted'>Each unit is attacked: roll the strike rating in dice, each 5 or 6 = 1 disruption. Leave a strike marker of that value in the hex for a full turn; units entering it are attacked too and lose 1 MP per hit.</p>", "Roll the strike");
     h += "<div class='card'><h2>Air tables</h2>" + ["air-combat", "air-defense", "weather", "nuclear-war", "unit-id"].map(function(c){ return chartA(c); }).join("") +
       "<h3>Mission sequencing</h3><ul class='why'><li>Strikes " + refA("9.6.1") + ": Pact strikes + escorts, NATO intercepts; NATO strikes + escorts, Pact intercepts.</li><li>Ground attack " + refA("9.6.2") + ": Pact GA + top cover, NATO GA + top cover, then Pact top cover if it sent nothing in step 1.</li><li>Air superiority in a theater = 2 units per air superiority mission, otherwise 1 " + refA("9.4") + ".</li></ul></div>";
     el.innerHTML = h + "</div>"; info();

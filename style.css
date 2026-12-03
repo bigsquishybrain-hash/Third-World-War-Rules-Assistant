@@ -150,3 +150,5 @@ textarea.ask{width:100%;min-height:74px;font:inherit;font-size:16px;color:var(--
 .optpanel{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:280px;max-width:min(92vw,420px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .optpanel label.chk{align-items:flex-start}.optpanel .small{margin-top:2px}
 #mBox{min-width:13.5em}
+a.cref{white-space:normal;max-width:100%}
+.card select{max-width:100%}

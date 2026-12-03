@@ -3,7 +3,7 @@
    app.js is assembled from tools/src/p*.js by tools/assemble.py. */
 (function(){
 "use strict";
-var VERSION = "1.2.0";
+var VERSION = "1.2.1";
 var D = document, R = window.TW_RULES || [], CH = window.TW_CHARTS || [], SOP = window.TW_SOP || [], ER = window.TW_ERR || [];
 var BYN = {}; R.forEach(function(s, i){ s.i = i; BYN[s.n] = s; });
 var RB = R.filter(function(s){ return !s.b; }), PB = R.filter(function(s){ return s.b === "pb"; });
