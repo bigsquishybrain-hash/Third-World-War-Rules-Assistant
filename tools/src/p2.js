@@ -10,7 +10,7 @@ function rollWeather(th){
   if(th === "Persian Gulf" && w !== "Overcast") w = "Overcast (no storms in the Persian Gulf)";
   return {th: th, txt: "Poor: " + w, r: a + (north ? "+2" : "") + ", then " + b + (north ? "+2" : ""), cls: false};
 }
-function stepOK(x, st){ if(x.opt && !OPT[x.opt]) return false; if(x.g && GB[GAME][2] && !st.all){ if(GAME === "CG") return x.g.indexOf("CG") >= 0; return GB[GAME][2].some(function(c){ return x.g.indexOf(c) >= 0; }); } return true; }
+function stepOK(x, st){ if(x.opt && !OPT[x.opt]) return false; if(x.sc && x.sc !== SCEN() && !st.all) return false; if(x.g && GB[GAME][2] && !st.all){ if(GAME === "CG") return x.g.indexOf("CG") >= 0; return GB[GAME][2].some(function(c){ return x.g.indexOf(c) >= 0; }); } return true; }
 TABS.turn = function(el){
   var st = store.get("turn", {gt: 1, war: true, stage: 0, done: {}, all: false});
   function save(){ store.set("turn", st); }
@@ -19,7 +19,7 @@ TABS.turn = function(el){
     var h = "<div class='card'><div class='turnbar'><span class='big'>" + (st.war ? "War" : "Pre-war") + " Turn " + st.gt + "</span>" +
       "<button class='btn sm' id='gtMinus'>&minus;</button><button class='btn sm' id='gtPlus'>+</button>" +
       "<button class='btn sm' id='warBtn'>" + (st.war ? "Switch to pre-war" : "Switch to war") + "</button> " + refA("20.5") +
-      "<span class='spacer'></span><span class='small muted'>" + esc(gameText()) + "</span>" +
+      "<span class='spacer'></span><span class='small muted'>" + esc(gameText()) + (SCEN() ? " " + refA(SCEN(), "scenario") : "") + "</span>" +
       "<label class='chk small'><input type='checkbox' id='allBtn'" + (st.all ? " checked" : "") + "> Show steps for other games</label></div>" +
       "<div class='rail'>" + SOP.map(function(s, i){ return "<button data-st='" + i + "' class='" + (i === st.stage ? "on" : i < st.stage ? "done" : "") + "'><b>" + s.n + "</b><span>" + esc(s.name.replace(/ Segment$/, "").replace("Impulse", "Imp.")) + "</span></button>"; }).join("") + "</div></div>";
     h += "<div class='card'><h2>" + esc(S.name) + (S.sub ? " <span class='muted' style='font-weight:400'>: " + esc(S.sub) + "</span>" : "") + " " + refs(S.r) + "</h2>" +

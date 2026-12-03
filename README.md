@@ -13,7 +13,7 @@ Live: https://bigsquishybrain-hash.github.io/Third-World-War-Rules-Assistant/
 - **Ask** - plain-English rules questions answered from the rules in play and the Playbook, with citations. Uses Claude inside the Claude app, or your own Anthropic API key on GitHub Pages.
 - **Charts** - CRT, TEC, proficiency, air combat, air defense, weather, nuclear war, unit ID, map legend, Expanded SoP, WP organization, national data chart. They open in a floating window you can drag, resize and zoom; tall charts scroll.
 - **Playbook** - briefing books, scenarios, victory conditions and setups, searchable, with page scans.
-- **Game picker** - hides rules tagged for other games (e.g. [AF, CG]); combined games count each component game's rules; the Combined Game uses rules tagged CG. Optional rules 16.3.1.1, 22-27 are toggles.
+- **Game, scenario and optional rules** - the Game box holds just the game (expansions get added there), the Scenario box lists that game's Playbook scenarios (it drives the Playbook tab, the turn tracker and Ask), and Optional rules is a checkbox dropdown. The game box hides rules tagged for other games (e.g. [AF, CG]); combined games count each component game's rules; the Combined Game uses rules tagged CG. Optional rules 16.3.1.1, 22-27 are toggles.
 
 If the app and the book disagree, the book wins.
 

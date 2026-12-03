@@ -29,15 +29,11 @@ function treeHtml(tops, cls){
 TABS.rules = function(el){
   el.innerHTML = "<div class='card'><input type='search' id='rq' placeholder='Search the rules, e.g. disruption, top cover, 6.3.4' autocomplete='off'>" +
     "<div class='row small' style='margin-top:6px'><label class='chk'><input type='checkbox' id='rAll'> Include rules not in play</label><label class='chk'><input type='checkbox' id='rPb'> Include the Playbook</label></div><div id='rres' style='margin-top:8px'></div></div>" +
-    "<details class='card' id='optBox'><summary><b>Optional rules</b> <span class='small muted' id='optN'></span></summary><p class='small muted'>Ticked optional rules count as in play for search, the rule viewer, the turn tracker, the calculators and Ask.</p><div class='optgrid' id='optG'></div></details>" +
     "<div class='card' id='rtree'></div>" +
     "<details class='card'><summary><b>Game Clarifications</b> <span class='small muted'>(" + ER.length + " entries, rulebook p.41)</span></summary><div id='errL'></div></details>";
   function drawTree(){
     $("rtree").innerHTML = "<h2>Rulebook contents <a class='cref' data-page='rules-1'>Page scans</a> <span class='small muted'>" + esc(gameText()) + "</span></h2>" + treeHtml(RB.filter(function(s){ return s.n.indexOf(".") < 0; }));
-    $("optN").textContent = optCount() + " on";
   }
-  $("optG").innerHTML = OPTROOTS.map(function(k){ var s = BYN[k]; var t = k === "16.3.1.1" ? "Albanian Neutral Reaction Chits [SF, CG]" : s ? s.t : k; return "<label class='chk small'><input type='checkbox' data-opt='" + k + "'" + (OPT[k] ? " checked" : "") + "> " + k + " " + esc(t) + "</label>"; }).join("");
-  $("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ OPT[k] = e.target.checked; modeChanged(); } });
   $("errL").innerHTML = ER.map(function(x){ return "<div class='errbox'><b>" + refA(x.n) + " " + esc(x.k) + "</b><div>" + linkText(x.x) + "</div></div>"; }).join("");
   $("rtree").addEventListener("click", function(e){ var li = e.target.closest("li[data-r]"); if(li) openRule(li.dataset.r); });
   var tm = null;
@@ -58,12 +54,14 @@ TABS.rules = function(el){
 /* =================== PLAYBOOK (scenarios, setups, briefing books) =================== */
 TABS.scen = function(el){
   el.innerHTML = "<div class='card'><h2>Playbook <a class='cref' data-page='pb-1'>Page scans</a></h2><p class='small muted'>Briefing books, scenarios, victory conditions and setups for each game. Setup lists read better on the page scans; every section has a page link.</p>" +
-    "<input type='search' id='sq' placeholder='Search the Playbook, e.g. victory conditions, Berlin, Iraq' autocomplete='off'><div id='sres' style='margin-top:8px'></div></div><div class='card' id='ptree'></div>";
-  function draw(){ var g = GB[GAME][3]; $("ptree").innerHTML = "<h2>Contents <span class='small muted'>your game's chapter is open</span></h2>" + treeHtml(PB.filter(function(s){ return /^\d{3}$/.test(s.n); }), function(t){ return t.n === g; }); }
+    "<input type='search' id='sq' placeholder='Search the Playbook, e.g. victory conditions, Berlin, Iraq' autocomplete='off'><div id='sres' style='margin-top:8px'></div></div><div class='card' id='pscen'></div><div class='card' id='ptree'></div>";
+  function draw(){ var g = GB[GAME][3], sc = SCEN(), gi = genInfo(GAME); $("pscen").innerHTML = sc ? "<h2>" + esc(GB[GAME][1]) + ": " + esc(BYN[sc].t) + " " + refA(sc) + "</h2>" + sectionHtml(BYN[sc], true) + (gi ? "<p class='small'>Maps, special rules and victory points for every " + esc(GB[GAME][1]) + " scenario: " + refA(gi, gi + " General Information") + "</p>" : "") : "<p class='muted'>No scenarios listed for this game.</p>";
+    $("ptree").innerHTML = "<h2>Contents <span class='small muted'>your game's chapter is open</span></h2>" + treeHtml(PB.filter(function(s){ return /^\d{3}$/.test(s.n); }), function(t){ return t.n === g; }); }
   $("ptree").addEventListener("click", function(e){ var li = e.target.closest("li[data-r]"); if(li) openRule(li.dataset.r); });
   $("sres").addEventListener("click", function(e){ var r = e.target.closest(".res"); if(r) openRule(r.dataset.n); });
   $("sq").addEventListener("input", function(){ var q = $("sq").value.trim().toLowerCase(); if(q.length < 2){ $("sres").innerHTML = ""; return; }
     var hits = rankRules(q, function(s){ return !!s.b; }); $("sres").innerHTML = hits.length ? resHtml(hits, q.split(/\s+/)) : "<p class='muted'>Nothing found.</p>"; });
+  $("pscen").addEventListener("click", function(){});
   draw(); MODEW.push(draw);
 };
 
@@ -156,7 +154,7 @@ TABS.ask = function(el){
     var opts = OPTROOTS.filter(function(k){ return OPT[k]; });
     $("askInfo").innerHTML = "Answers come only from the Designer Signature Edition rules in play (" + esc(gameText()) + ", optional rules on: " + (opts.length ? opts.join(", ") : "none") + "), the Game Clarifications and the Playbook. Change the game and optional rules at the top.";
     var ex = ["How are combat odds and proficiency modifiers worked out?", "What happens when a unit retreats through an enemy ZOC?", "How does top cover protect a ground attack mission?", "When can NATO units move in the reserve impulse?"];
-    var g = GB[GAME][3]; if(g) ex.push("What are the victory conditions for the " + GB[GAME][1] + " standard game?");
+    if(SCEN()) ex.push("What are the special rules and victory conditions for this scenario?");
     $("askEx").innerHTML = ex.map(function(q){ return "<button class='pillbtn' type='button' data-q='" + esc(q) + "'>" + esc(q) + "</button>"; }).join(" ");
   }
   info(); MODEW.push(info);
@@ -176,7 +174,7 @@ TABS.ask = function(el){
     var tr = store.get("turn", null), g = GB[GAME];
     var brief = "You are the rules referee for The Third World War, Compass Games Designer Signature Edition (2021) of Frank Chadwick's GDW series: Battle for Germany, Southern Front, Arctic Front, Persian Gulf and the Combined Game. Hexes, 1 turn = 1 week, six-sided dice.\n" +
       "Sources: the rulebook (cite bare numbers like [6.3.4.2]), its Game Clarifications (cite [Clarification 6.6.1]) and the Playbook (scenarios, special rules, victory conditions, setups; cite section numbers like [101.2.2.2]).\n" +
-      "Game being played: " + g[1] + (g[3] ? " (its Playbook chapter is " + g[3] + ")" : "") + ". Rules tagged with other games' codes, e.g. [AF, CG], don't apply; search results already filter them.\n" +
+      "Game being played: " + g[1] + (g[3] ? " (its Playbook chapter is " + g[3] + ")" : "") + ". Scenario: " + (SCEN() ? scenText() + " [" + SCEN() + "]" + (genInfo(GAME) ? "; the maps, special rules and victory points shared by this game's scenarios are in [" + genInfo(GAME) + "]" : "") + ". Read the scenario with get_rule before answering anything scenario-dependent" : "none") + ". Rules tagged with other games' codes, e.g. [AF, CG], don't apply; search results already filter them.\n" +
       "Optional rules in play: " + (opts.length ? opts.join("; ") : "none") + ".\n" +
       (tr ? "Turn tracker: " + (tr.war ? "war" : "pre-war") + " turn " + tr.gt + ".\n" : "") +
       "Charts are images on the Charts tab; you cannot read them, except the CRT, proficiency, air combat and air defense tables which are also in the app's calculators. When an answer needs a value from a chart, name it, e.g. [chart Terrain Effects Chart].\n" +

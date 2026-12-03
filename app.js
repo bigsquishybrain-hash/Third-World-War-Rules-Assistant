@@ -3,7 +3,7 @@
    app.js is assembled from tools/src/p*.js by tools/assemble.py. */
 (function(){
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 var D = document, R = window.TW_RULES || [], CH = window.TW_CHARTS || [], SOP = window.TW_SOP || [], ER = window.TW_ERR || [];
 var BYN = {}; R.forEach(function(s, i){ s.i = i; BYN[s.n] = s; });
 var RB = R.filter(function(s){ return !s.b; }), PB = R.filter(function(s){ return s.b === "pb"; });
@@ -22,13 +22,22 @@ function fr(n){ n = +(+n).toFixed(2); var w = Math.floor(n), f = +(n - w).toFixe
 $("ver").textContent = "v" + VERSION;
 
 /* ---------- which game, which optional rules ---------- */
+/* [id, name, component games for rule tags, Playbook chapter]. Expansions: add a row here (and their rules/playbook data). */
 var GAMES = [["BfG", "Battle for Germany", ["BfG"], "101"], ["SF", "Southern Front", ["SF"], "102"], ["AF", "Arctic Front", ["AF"], "103"], ["PG", "Persian Gulf", ["PG"], "104"],
   ["BfG+SF", "Battle for Germany + Southern Front", ["BfG", "SF"], "201"], ["BfG+AF", "Battle for Germany + Arctic Front", ["BfG", "AF"], "202"],
-  ["WiE", "War in Europe (BfG + SF + AF)", ["BfG", "SF", "AF"], "203"], ["CG", "The Combined Game (all four)", ["CG"], "204"], ["ALL", "Any game (show every rule)", null, null]];
+  ["WiE", "War in Europe", ["BfG", "SF", "AF"], "203"], ["CG", "The Combined Game", ["CG"], "204"]];
 var GB = {}; GAMES.forEach(function(g){ GB[g[0]] = g; });
 var GAME = store.get("game", "BfG"); if(!GB[GAME]) GAME = "BfG";
 var OPT = store.get("opt", {});
+/* scenarios = the Playbook sections under each game's "Scenarios" heading, minus General Information */
+function scensFor(g){ var ch = GB[g] && GB[g][3]; if(!ch) return []; var sc = PB.filter(function(s){ return s.n.split(".").length === 2 && s.n.split(".")[0] === ch && /^Scenarios/i.test(s.t); })[0]; if(!sc) return [];
+  return kids(sc.n).filter(function(k){ return k.n.split(".").length === 3 && !/General Information|Variants?$/i.test(k.t); }); }
+function genInfo(g){ var ch = GB[g] && GB[g][3]; var s = ch && PB.filter(function(x){ return x.n.split(".")[0] === ch && x.n.split(".").length === 3 && /General Information/i.test(x.t); })[0]; return s ? s.n : null; }
+var SCENS = store.get("scen", {});
+function SCEN(){ var l = scensFor(GAME), v = SCENS[GAME]; return l.some(function(s){ return s.n === v; }) ? v : (l[0] ? l[0].n : null); }
+function scenText(){ var n = SCEN(); return n && BYN[n] ? BYN[n].t : ""; }
 var OPTROOTS = ["16.3.1.1", "22", "23", "24", "25", "26", "27"];
+var OPTNAME = {"16.3.1.1": "Albanian neutral reaction chits [SF, CG]", "22": "Theaters of Operation", "23": "Nuclear Warfare", "24": "Chemical Warfare Abilities", "25": "Romanian Operations [SF, CG]", "26": "Winter Conditions [AF, CG]", "27": "Tactical Advantage"};
 function under(n, roots){ return roots.some(function(r){ return n === r || n.indexOf(r + ".") === 0; }); }
 function optKey(n){ for(var i = 0; i < OPTROOTS.length; i++){ var r = OPTROOTS[i]; if(n === r || n.indexOf(r + ".") === 0) return r; } return null; }
 var TAGRE = /\[((?:BfG|SF|AF|PG|CG)(?:\s*,\s*(?:BfG|SF|AF|PG|CG))*)\]/i;
@@ -44,13 +53,21 @@ function whyNot(n){ var k = optKey(n); if(k && !OPT[k]) return "optional rule " 
 function tagHtml(n){ var s = BYN[n]; if(s && s.b) return "<span class='tag'>Playbook</span>"; var k = optKey(n), t = tagsOf(n);
   return (k ? "<span class='tag opt'>Optional</span>" : "") + (t ? "<span class='tag adv'>" + esc(t.join(", ")) + "</span>" : ""); }
 function optCount(){ return OPTROOTS.filter(function(k){ return OPT[k]; }).length; }
-function gameText(){ return GB[GAME][1]; }
+function gameText(){ return GB[GAME][1] + (scenText() ? ", " + scenText() : ""); }
 var MODEW = [];
-function modeChanged(){ store.set("game", GAME); store.set("opt", OPT); $("mOpt").textContent = optCount() + " optional rule" + (optCount() === 1 ? "" : "s") + " on"; MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
+function optLabel(){ $("mOpt").textContent = "Optional rules: " + (optCount() ? optCount() + " on" : "none"); }
+function modeChanged(){ store.set("game", GAME); store.set("opt", OPT); store.set("scen", SCENS); optLabel(); MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
+function drawScen(){ var l = scensFor(GAME), cur = SCEN(); $("mScen").innerHTML = l.length ? l.map(function(s){ return "<option value='" + s.n + "'" + (s.n === cur ? " selected" : "") + ">" + esc(s.t) + "</option>"; }).join("") : "<option value=''>None listed</option>"; }
 $("mGame").innerHTML = GAMES.map(function(g){ return "<option value='" + g[0] + "'" + (g[0] === GAME ? " selected" : "") + ">" + esc(g[1]) + "</option>"; }).join("");
-$("mGame").onchange = function(){ GAME = this.value; modeChanged(); };
-$("mOpt").onclick = function(e){ e.preventDefault(); show("rules"); setTimeout(function(){ var o = $("optBox"); if(o){ o.open = true; o.scrollIntoView({block: "start"}); } }, 30); };
-$("mOpt").textContent = optCount() + " optional rules on";
+$("mGame").onchange = function(){ GAME = this.value; drawScen(); modeChanged(); };
+$("mScen").onchange = function(){ SCENS[GAME] = this.value; modeChanged(); };
+$("optG").innerHTML = "<div class='small muted'>Ticked rules count as in play for search, the rule viewer, the turn tracker, the calculators and Ask.</div>" +
+  OPTROOTS.map(function(k){ return "<label class='chk small'><input type='checkbox' data-opt='" + k + "'" + (OPT[k] ? " checked" : "") + "> <span><b>" + k + "</b> " + esc(OPTNAME[k] || (BYN[k] && BYN[k].t) || "") + "</span></label>"; }).join("") +
+  "<div class='row small'><a href='#' id='optRead'>Read the optional rules</a></div>";
+$("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ OPT[k] = e.target.checked; modeChanged(); } });
+$("optG").addEventListener("click", function(e){ if(e.target.id === "optRead"){ e.preventDefault(); $("optDD").open = false; openRule("22"); } });
+D.addEventListener("click", function(e){ var dd = $("optDD"); if(dd.open && !e.target.closest("#optDD")) dd.open = false; });
+drawScen(); optLabel();
 
 /* ---------- rule refs ---------- */
 function refA(n, label){ var ok = !!BYN[n]; return "<a class='ref" + (ok ? "" : " dead") + "' data-r='" + esc(n) + "'>" + esc(label || n) + "</a>"; }
@@ -190,7 +207,7 @@ function rollWeather(th){
   if(th === "Persian Gulf" && w !== "Overcast") w = "Overcast (no storms in the Persian Gulf)";
   return {th: th, txt: "Poor: " + w, r: a + (north ? "+2" : "") + ", then " + b + (north ? "+2" : ""), cls: false};
 }
-function stepOK(x, st){ if(x.opt && !OPT[x.opt]) return false; if(x.g && GB[GAME][2] && !st.all){ if(GAME === "CG") return x.g.indexOf("CG") >= 0; return GB[GAME][2].some(function(c){ return x.g.indexOf(c) >= 0; }); } return true; }
+function stepOK(x, st){ if(x.opt && !OPT[x.opt]) return false; if(x.sc && x.sc !== SCEN() && !st.all) return false; if(x.g && GB[GAME][2] && !st.all){ if(GAME === "CG") return x.g.indexOf("CG") >= 0; return GB[GAME][2].some(function(c){ return x.g.indexOf(c) >= 0; }); } return true; }
 TABS.turn = function(el){
   var st = store.get("turn", {gt: 1, war: true, stage: 0, done: {}, all: false});
   function save(){ store.set("turn", st); }
@@ -199,7 +216,7 @@ TABS.turn = function(el){
     var h = "<div class='card'><div class='turnbar'><span class='big'>" + (st.war ? "War" : "Pre-war") + " Turn " + st.gt + "</span>" +
       "<button class='btn sm' id='gtMinus'>&minus;</button><button class='btn sm' id='gtPlus'>+</button>" +
       "<button class='btn sm' id='warBtn'>" + (st.war ? "Switch to pre-war" : "Switch to war") + "</button> " + refA("20.5") +
-      "<span class='spacer'></span><span class='small muted'>" + esc(gameText()) + "</span>" +
+      "<span class='spacer'></span><span class='small muted'>" + esc(gameText()) + (SCEN() ? " " + refA(SCEN(), "scenario") : "") + "</span>" +
       "<label class='chk small'><input type='checkbox' id='allBtn'" + (st.all ? " checked" : "") + "> Show steps for other games</label></div>" +
       "<div class='rail'>" + SOP.map(function(s, i){ return "<button data-st='" + i + "' class='" + (i === st.stage ? "on" : i < st.stage ? "done" : "") + "'><b>" + s.n + "</b><span>" + esc(s.name.replace(/ Segment$/, "").replace("Impulse", "Imp.")) + "</span></button>"; }).join("") + "</div></div>";
     h += "<div class='card'><h2>" + esc(S.name) + (S.sub ? " <span class='muted' style='font-weight:400'>: " + esc(S.sub) + "</span>" : "") + " " + refs(S.r) + "</h2>" +
@@ -503,15 +520,11 @@ function treeHtml(tops, cls){
 TABS.rules = function(el){
   el.innerHTML = "<div class='card'><input type='search' id='rq' placeholder='Search the rules, e.g. disruption, top cover, 6.3.4' autocomplete='off'>" +
     "<div class='row small' style='margin-top:6px'><label class='chk'><input type='checkbox' id='rAll'> Include rules not in play</label><label class='chk'><input type='checkbox' id='rPb'> Include the Playbook</label></div><div id='rres' style='margin-top:8px'></div></div>" +
-    "<details class='card' id='optBox'><summary><b>Optional rules</b> <span class='small muted' id='optN'></span></summary><p class='small muted'>Ticked optional rules count as in play for search, the rule viewer, the turn tracker, the calculators and Ask.</p><div class='optgrid' id='optG'></div></details>" +
     "<div class='card' id='rtree'></div>" +
     "<details class='card'><summary><b>Game Clarifications</b> <span class='small muted'>(" + ER.length + " entries, rulebook p.41)</span></summary><div id='errL'></div></details>";
   function drawTree(){
     $("rtree").innerHTML = "<h2>Rulebook contents <a class='cref' data-page='rules-1'>Page scans</a> <span class='small muted'>" + esc(gameText()) + "</span></h2>" + treeHtml(RB.filter(function(s){ return s.n.indexOf(".") < 0; }));
-    $("optN").textContent = optCount() + " on";
   }
-  $("optG").innerHTML = OPTROOTS.map(function(k){ var s = BYN[k]; var t = k === "16.3.1.1" ? "Albanian Neutral Reaction Chits [SF, CG]" : s ? s.t : k; return "<label class='chk small'><input type='checkbox' data-opt='" + k + "'" + (OPT[k] ? " checked" : "") + "> " + k + " " + esc(t) + "</label>"; }).join("");
-  $("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ OPT[k] = e.target.checked; modeChanged(); } });
   $("errL").innerHTML = ER.map(function(x){ return "<div class='errbox'><b>" + refA(x.n) + " " + esc(x.k) + "</b><div>" + linkText(x.x) + "</div></div>"; }).join("");
   $("rtree").addEventListener("click", function(e){ var li = e.target.closest("li[data-r]"); if(li) openRule(li.dataset.r); });
   var tm = null;
@@ -532,12 +545,14 @@ TABS.rules = function(el){
 /* =================== PLAYBOOK (scenarios, setups, briefing books) =================== */
 TABS.scen = function(el){
   el.innerHTML = "<div class='card'><h2>Playbook <a class='cref' data-page='pb-1'>Page scans</a></h2><p class='small muted'>Briefing books, scenarios, victory conditions and setups for each game. Setup lists read better on the page scans; every section has a page link.</p>" +
-    "<input type='search' id='sq' placeholder='Search the Playbook, e.g. victory conditions, Berlin, Iraq' autocomplete='off'><div id='sres' style='margin-top:8px'></div></div><div class='card' id='ptree'></div>";
-  function draw(){ var g = GB[GAME][3]; $("ptree").innerHTML = "<h2>Contents <span class='small muted'>your game's chapter is open</span></h2>" + treeHtml(PB.filter(function(s){ return /^\d{3}$/.test(s.n); }), function(t){ return t.n === g; }); }
+    "<input type='search' id='sq' placeholder='Search the Playbook, e.g. victory conditions, Berlin, Iraq' autocomplete='off'><div id='sres' style='margin-top:8px'></div></div><div class='card' id='pscen'></div><div class='card' id='ptree'></div>";
+  function draw(){ var g = GB[GAME][3], sc = SCEN(), gi = genInfo(GAME); $("pscen").innerHTML = sc ? "<h2>" + esc(GB[GAME][1]) + ": " + esc(BYN[sc].t) + " " + refA(sc) + "</h2>" + sectionHtml(BYN[sc], true) + (gi ? "<p class='small'>Maps, special rules and victory points for every " + esc(GB[GAME][1]) + " scenario: " + refA(gi, gi + " General Information") + "</p>" : "") : "<p class='muted'>No scenarios listed for this game.</p>";
+    $("ptree").innerHTML = "<h2>Contents <span class='small muted'>your game's chapter is open</span></h2>" + treeHtml(PB.filter(function(s){ return /^\d{3}$/.test(s.n); }), function(t){ return t.n === g; }); }
   $("ptree").addEventListener("click", function(e){ var li = e.target.closest("li[data-r]"); if(li) openRule(li.dataset.r); });
   $("sres").addEventListener("click", function(e){ var r = e.target.closest(".res"); if(r) openRule(r.dataset.n); });
   $("sq").addEventListener("input", function(){ var q = $("sq").value.trim().toLowerCase(); if(q.length < 2){ $("sres").innerHTML = ""; return; }
     var hits = rankRules(q, function(s){ return !!s.b; }); $("sres").innerHTML = hits.length ? resHtml(hits, q.split(/\s+/)) : "<p class='muted'>Nothing found.</p>"; });
+  $("pscen").addEventListener("click", function(){});
   draw(); MODEW.push(draw);
 };
 
@@ -630,7 +645,7 @@ TABS.ask = function(el){
     var opts = OPTROOTS.filter(function(k){ return OPT[k]; });
     $("askInfo").innerHTML = "Answers come only from the Designer Signature Edition rules in play (" + esc(gameText()) + ", optional rules on: " + (opts.length ? opts.join(", ") : "none") + "), the Game Clarifications and the Playbook. Change the game and optional rules at the top.";
     var ex = ["How are combat odds and proficiency modifiers worked out?", "What happens when a unit retreats through an enemy ZOC?", "How does top cover protect a ground attack mission?", "When can NATO units move in the reserve impulse?"];
-    var g = GB[GAME][3]; if(g) ex.push("What are the victory conditions for the " + GB[GAME][1] + " standard game?");
+    if(SCEN()) ex.push("What are the special rules and victory conditions for this scenario?");
     $("askEx").innerHTML = ex.map(function(q){ return "<button class='pillbtn' type='button' data-q='" + esc(q) + "'>" + esc(q) + "</button>"; }).join(" ");
   }
   info(); MODEW.push(info);
@@ -650,7 +665,7 @@ TABS.ask = function(el){
     var tr = store.get("turn", null), g = GB[GAME];
     var brief = "You are the rules referee for The Third World War, Compass Games Designer Signature Edition (2021) of Frank Chadwick's GDW series: Battle for Germany, Southern Front, Arctic Front, Persian Gulf and the Combined Game. Hexes, 1 turn = 1 week, six-sided dice.\n" +
       "Sources: the rulebook (cite bare numbers like [6.3.4.2]), its Game Clarifications (cite [Clarification 6.6.1]) and the Playbook (scenarios, special rules, victory conditions, setups; cite section numbers like [101.2.2.2]).\n" +
-      "Game being played: " + g[1] + (g[3] ? " (its Playbook chapter is " + g[3] + ")" : "") + ". Rules tagged with other games' codes, e.g. [AF, CG], don't apply; search results already filter them.\n" +
+      "Game being played: " + g[1] + (g[3] ? " (its Playbook chapter is " + g[3] + ")" : "") + ". Scenario: " + (SCEN() ? scenText() + " [" + SCEN() + "]" + (genInfo(GAME) ? "; the maps, special rules and victory points shared by this game's scenarios are in [" + genInfo(GAME) + "]" : "") + ". Read the scenario with get_rule before answering anything scenario-dependent" : "none") + ". Rules tagged with other games' codes, e.g. [AF, CG], don't apply; search results already filter them.\n" +
       "Optional rules in play: " + (opts.length ? opts.join("; ") : "none") + ".\n" +
       (tr ? "Turn tracker: " + (tr.war ? "war" : "pre-war") + " turn " + tr.gt + ".\n" : "") +
       "Charts are images on the Charts tab; you cannot read them, except the CRT, proficiency, air combat and air defense tables which are also in the app's calculators. When an answer needs a value from a chart, name it, e.g. [chart Terrain Effects Chart].\n" +

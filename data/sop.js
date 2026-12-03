@@ -52,7 +52,7 @@ window.TW_SOP = [
  {id:"fin", n:"8", name:"Final Segment", r:["2.1"], c:["esop-2"], steps:[
   {t:"Aircraft Landing Phase: all air units in the air superiority box go to the flown box; transfers happen, Pact first.", r:["9.1.3","9.11"], who:"both"},
   {t:"Unsupplied/Grounded Recovery Phase: remove unsupplied markers from ground units; return grounded air units to the available box.", r:["11.3","10.2"], who:"both"},
-  {t:"Overland Communications Phase (Balkan Entente scenario only): does the Pact have overland communications to Bulgaria?", r:["102.6"], who:"pact", g:["SF"]},
+  {t:"Overland Communications Phase (Balkan Entente scenario only): does the Pact have overland communications to Bulgaria?", r:["102.2.4","102.6"], who:"pact", sc:"102.2.4"},
   {t:"Nuclear Escalation Phase: roll to determine whether nuclear escalation occurs.", r:["23.2.2"], c:["nuclear-war"], who:"both", opt:"23"},
   {t:"Tactical Advantage: if not used this turn, the marker still passes to the other player at the end of the turn.", r:["27.2"], who:"both", opt:"27"}
  ]}

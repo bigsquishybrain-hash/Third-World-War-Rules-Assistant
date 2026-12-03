@@ -3,7 +3,7 @@
    app.js is assembled from tools/src/p*.js by tools/assemble.py. */
 (function(){
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 var D = document, R = window.TW_RULES || [], CH = window.TW_CHARTS || [], SOP = window.TW_SOP || [], ER = window.TW_ERR || [];
 var BYN = {}; R.forEach(function(s, i){ s.i = i; BYN[s.n] = s; });
 var RB = R.filter(function(s){ return !s.b; }), PB = R.filter(function(s){ return s.b === "pb"; });
@@ -22,13 +22,22 @@ function fr(n){ n = +(+n).toFixed(2); var w = Math.floor(n), f = +(n - w).toFixe
 $("ver").textContent = "v" + VERSION;
 
 /* ---------- which game, which optional rules ---------- */
+/* [id, name, component games for rule tags, Playbook chapter]. Expansions: add a row here (and their rules/playbook data). */
 var GAMES = [["BfG", "Battle for Germany", ["BfG"], "101"], ["SF", "Southern Front", ["SF"], "102"], ["AF", "Arctic Front", ["AF"], "103"], ["PG", "Persian Gulf", ["PG"], "104"],
   ["BfG+SF", "Battle for Germany + Southern Front", ["BfG", "SF"], "201"], ["BfG+AF", "Battle for Germany + Arctic Front", ["BfG", "AF"], "202"],
-  ["WiE", "War in Europe (BfG + SF + AF)", ["BfG", "SF", "AF"], "203"], ["CG", "The Combined Game (all four)", ["CG"], "204"], ["ALL", "Any game (show every rule)", null, null]];
+  ["WiE", "War in Europe", ["BfG", "SF", "AF"], "203"], ["CG", "The Combined Game", ["CG"], "204"]];
 var GB = {}; GAMES.forEach(function(g){ GB[g[0]] = g; });
 var GAME = store.get("game", "BfG"); if(!GB[GAME]) GAME = "BfG";
 var OPT = store.get("opt", {});
+/* scenarios = the Playbook sections under each game's "Scenarios" heading, minus General Information */
+function scensFor(g){ var ch = GB[g] && GB[g][3]; if(!ch) return []; var sc = PB.filter(function(s){ return s.n.split(".").length === 2 && s.n.split(".")[0] === ch && /^Scenarios/i.test(s.t); })[0]; if(!sc) return [];
+  return kids(sc.n).filter(function(k){ return k.n.split(".").length === 3 && !/General Information|Variants?$/i.test(k.t); }); }
+function genInfo(g){ var ch = GB[g] && GB[g][3]; var s = ch && PB.filter(function(x){ return x.n.split(".")[0] === ch && x.n.split(".").length === 3 && /General Information/i.test(x.t); })[0]; return s ? s.n : null; }
+var SCENS = store.get("scen", {});
+function SCEN(){ var l = scensFor(GAME), v = SCENS[GAME]; return l.some(function(s){ return s.n === v; }) ? v : (l[0] ? l[0].n : null); }
+function scenText(){ var n = SCEN(); return n && BYN[n] ? BYN[n].t : ""; }
 var OPTROOTS = ["16.3.1.1", "22", "23", "24", "25", "26", "27"];
+var OPTNAME = {"16.3.1.1": "Albanian neutral reaction chits [SF, CG]", "22": "Theaters of Operation", "23": "Nuclear Warfare", "24": "Chemical Warfare Abilities", "25": "Romanian Operations [SF, CG]", "26": "Winter Conditions [AF, CG]", "27": "Tactical Advantage"};
 function under(n, roots){ return roots.some(function(r){ return n === r || n.indexOf(r + ".") === 0; }); }
 function optKey(n){ for(var i = 0; i < OPTROOTS.length; i++){ var r = OPTROOTS[i]; if(n === r || n.indexOf(r + ".") === 0) return r; } return null; }
 var TAGRE = /\[((?:BfG|SF|AF|PG|CG)(?:\s*,\s*(?:BfG|SF|AF|PG|CG))*)\]/i;
@@ -44,13 +53,21 @@ function whyNot(n){ var k = optKey(n); if(k && !OPT[k]) return "optional rule " 
 function tagHtml(n){ var s = BYN[n]; if(s && s.b) return "<span class='tag'>Playbook</span>"; var k = optKey(n), t = tagsOf(n);
   return (k ? "<span class='tag opt'>Optional</span>" : "") + (t ? "<span class='tag adv'>" + esc(t.join(", ")) + "</span>" : ""); }
 function optCount(){ return OPTROOTS.filter(function(k){ return OPT[k]; }).length; }
-function gameText(){ return GB[GAME][1]; }
+function gameText(){ return GB[GAME][1] + (scenText() ? ", " + scenText() : ""); }
 var MODEW = [];
-function modeChanged(){ store.set("game", GAME); store.set("opt", OPT); $("mOpt").textContent = optCount() + " optional rule" + (optCount() === 1 ? "" : "s") + " on"; MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
+function optLabel(){ $("mOpt").textContent = "Optional rules: " + (optCount() ? optCount() + " on" : "none"); }
+function modeChanged(){ store.set("game", GAME); store.set("opt", OPT); store.set("scen", SCENS); optLabel(); MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
+function drawScen(){ var l = scensFor(GAME), cur = SCEN(); $("mScen").innerHTML = l.length ? l.map(function(s){ return "<option value='" + s.n + "'" + (s.n === cur ? " selected" : "") + ">" + esc(s.t) + "</option>"; }).join("") : "<option value=''>None listed</option>"; }
 $("mGame").innerHTML = GAMES.map(function(g){ return "<option value='" + g[0] + "'" + (g[0] === GAME ? " selected" : "") + ">" + esc(g[1]) + "</option>"; }).join("");
-$("mGame").onchange = function(){ GAME = this.value; modeChanged(); };
-$("mOpt").onclick = function(e){ e.preventDefault(); show("rules"); setTimeout(function(){ var o = $("optBox"); if(o){ o.open = true; o.scrollIntoView({block: "start"}); } }, 30); };
-$("mOpt").textContent = optCount() + " optional rules on";
+$("mGame").onchange = function(){ GAME = this.value; drawScen(); modeChanged(); };
+$("mScen").onchange = function(){ SCENS[GAME] = this.value; modeChanged(); };
+$("optG").innerHTML = "<div class='small muted'>Ticked rules count as in play for search, the rule viewer, the turn tracker, the calculators and Ask.</div>" +
+  OPTROOTS.map(function(k){ return "<label class='chk small'><input type='checkbox' data-opt='" + k + "'" + (OPT[k] ? " checked" : "") + "> <span><b>" + k + "</b> " + esc(OPTNAME[k] || (BYN[k] && BYN[k].t) || "") + "</span></label>"; }).join("") +
+  "<div class='row small'><a href='#' id='optRead'>Read the optional rules</a></div>";
+$("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ OPT[k] = e.target.checked; modeChanged(); } });
+$("optG").addEventListener("click", function(e){ if(e.target.id === "optRead"){ e.preventDefault(); $("optDD").open = false; openRule("22"); } });
+D.addEventListener("click", function(e){ var dd = $("optDD"); if(dd.open && !e.target.closest("#optDD")) dd.open = false; });
+drawScen(); optLabel();
 
 /* ---------- rule refs ---------- */
 function refA(n, label){ var ok = !!BYN[n]; return "<a class='ref" + (ok ? "" : " dead") + "' data-r='" + esc(n) + "'>" + esc(label || n) + "</a>"; }
