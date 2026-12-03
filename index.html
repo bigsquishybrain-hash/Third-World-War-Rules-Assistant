@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Third World War Rules Assistant</title>
+<meta name="description" content="Rules assistant for The Third World War (Compass Games Designer Signature Edition): turn tracker, ground combat and air war calculators, searchable rules and playbook, player aid charts. Works offline.">
+<meta name="theme-color" content="#4f5d1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Third World War">
+<link rel="stylesheet" href="style.css">
+<style id="homelink-css">.homelink{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:4px 10px;border:1px solid currentColor;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;color:inherit;opacity:.85;white-space:nowrap}.homelink:hover{opacity:1}</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <a class="homelink" href="https://bigsquishybrain-hash.github.io/Rules-Desk/" title="Back to the Rules Desk launcher">&#8592; All games</a>
+    <h1>The Third World War <span>Rules Assistant</span></h1>
+    <div class="spacer"></div>
+    <button class="die-btn" id="hdrDie" title="Roll 1d6"><span class="die" id="hdrDieVal">?</span><span class="lbl">1d6</span></button>
+    <span class="ver" id="ver"></span>
+  </div>
+  <div class="modebar"><span class="small muted">Game:</span>
+    <select id="mGame" aria-label="Game being played"></select>
+    <a class="small" id="mOpt" href="#" data-goopt="1"></a></div>
+  <nav id="tabs" role="tablist">
+    <button data-tab="turn">Turn</button>
+    <button data-tab="combat">Ground Combat</button>
+    <button data-tab="air">Air War</button>
+    <button data-tab="rules">Rules</button>
+    <button data-tab="ask">Ask</button>
+    <button data-tab="charts">Charts</button>
+    <button data-tab="scen">Playbook</button>
+    <button data-tab="dice">Dice</button>
+    <button data-tab="about">About</button>
+  </nav>
+</header>
+<main>
+  <section class="panel" id="p-turn" hidden></section>
+  <section class="panel" id="p-combat" hidden></section>
+  <section class="panel" id="p-air" hidden></section>
+  <section class="panel" id="p-rules" hidden></section>
+  <section class="panel" id="p-ask" hidden></section>
+  <section class="panel" id="p-charts" hidden></section>
+  <section class="panel" id="p-scen" hidden></section>
+  <section class="panel" id="p-dice" hidden></section>
+  <section class="panel" id="p-about" hidden></section>
+</main>
+<div class="drawer" id="drawer" hidden>
+  <div class="dh"><button class="btn sm" id="drBack" title="Back">&larr;</button><b id="drTitle"></b><button class="btn sm" id="drClose">Close</button></div>
+  <div class="db" id="drBody"></div>
+</div>
+<div class="viewer" id="viewer" hidden>
+  <div class="vh"><b id="vTitle"></b><span class="spacer"></span>
+    <button class="btn sm" id="vPrev" title="Previous page">&lsaquo;</button><button class="btn sm" id="vNext" title="Next page">&rsaquo;</button>
+    <button class="btn sm" id="vOut">&minus;</button><button class="btn sm" id="vFit">Fit</button><button class="btn sm" id="vIn">+</button>
+    <button class="btn sm" id="vClose">Close</button></div>
+  <div class="vb" id="vBody"><img id="vImg" alt=""><div id="vPages" hidden></div></div>
+  <div class="vf" id="vFoot"></div>
+  <div class="vgrip" id="vGrip" title="Drag to resize"></div>
+</div>
+<script src="data/rules.js"></script>
+<script src="data/charts.js"></script>
+<script src="data/sop.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

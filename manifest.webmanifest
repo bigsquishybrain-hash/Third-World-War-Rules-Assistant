@@ -1,0 +1,16 @@
+{
+  "name": "The Third World War Rules Assistant",
+  "short_name": "Third World War",
+  "description": "Turn tracker, combat and air calculators, searchable rules and playbook, and player aid charts for The Third World War (Compass Games). Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#4f5d1c",
+  "theme_color": "#4f5d1c",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

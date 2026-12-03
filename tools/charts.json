@@ -1,0 +1,16 @@
+[
+ {"id":"crt","t":"Combat Results Table","f":"scan13","p":1,"b":[110,15,1169,252],"r":["6.4","6.5"]},
+ {"id":"combat-steps","t":"Combat Odds Track and Combat Steps","f":"scan6","p":1,"b":[60,0,1169,780],"r":["6.3","6.4"]},
+ {"id":"proficiency","t":"Proficiency Modifiers","f":"scan13","p":1,"b":[790,258,1160,430],"r":["6.3.4.2"]},
+ {"id":"terrain-effects","t":"Terrain Effects Chart (and Stacking Limits)","f":"tec","p":2,"b":[0,0,827,1105],"r":["5","6.3.1.1","6.3.4.1","4.2","9.9"]},
+ {"id":"air-combat","t":"Air Combat Table","f":"scan13","p":1,"b":[110,258,425,540],"r":["9.7"]},
+ {"id":"air-defense","t":"Air Defense Fire Table","f":"scan13","p":1,"b":[462,258,780,600],"r":["9.8","12.4.2"]},
+ {"id":"weather","t":"Weather Table","f":"scan13","p":1,"b":[790,430,1169,827],"r":["14","26.1"]},
+ {"id":"nuclear-war","t":"Nuclear War Table (Warsaw Pact)","f":"scan13","p":1,"b":[110,610,780,827],"r":["23"]},
+ {"id":"unit-id","t":"Unit Identification Chart (mobility class, air transport cost)","f":"tec","p":1,"b":[425,0,827,780],"r":["5.3","12.3"]},
+ {"id":"map-legend","t":"Map Legend","f":"tec","p":1,"b":[0,0,430,1105],"r":["1.1"]},
+ {"id":"esop-1","t":"Expanded Sequence of Play (1 of 2)","f":"sop","p":1,"b":[0,0,827,1169],"r":["2"]},
+ {"id":"esop-2","t":"Expanded Sequence of Play (2 of 2)","f":"sop","p":2,"b":[0,0,827,1169],"r":["2"]},
+ {"id":"wp-org","t":"Warsaw Pact Organization","f":"org","p":1,"b":[0,0,827,1169],"r":["4.3","22"]},
+ {"id":"national-data","t":"National/Factional Data Chart (surrender, LMA, chemical, nuclear, rivals, critical losses)","f":"org","p":2,"b":[0,0,827,1169],"r":["17","18","15.3","15.4","24"]}
+]
