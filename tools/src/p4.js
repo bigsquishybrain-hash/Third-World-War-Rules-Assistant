@@ -152,7 +152,7 @@ TABS.ask = function(el){
     "<p class='small muted' id='apiMsg'>Kept only in this browser on this device and sent only to api.anthropic.com. Each question bills your Anthropic account a few cents. A key saved in any of the other rules assistants on this site is reused.</p></details></div>";
   function info(){
     var opts = OPTROOTS.filter(function(k){ return OPT[k]; });
-    $("askInfo").innerHTML = "Answers come only from the Designer Signature Edition rules in play (" + esc(gameText()) + ", optional rules on: " + (opts.length ? opts.join(", ") : "none") + "), the Game Clarifications and the Playbook. Change the game and optional rules at the top.";
+    $("askInfo").innerHTML = "Answers come only from the Designer Signature Edition rules in play (" + esc(gameText()) + ", optional rules on: " + (opts.length ? opts.join(", ") : "none") + "), the Game Clarifications and the Playbook. Change the game, scenario and optional rules at the top.";
     var ex = ["How are combat odds and proficiency modifiers worked out?", "What happens when a unit retreats through an enemy ZOC?", "How does top cover protect a ground attack mission?", "When can NATO units move in the reserve impulse?"];
     if(SCEN()) ex.push("What are the special rules and victory conditions for this scenario?");
     $("askEx").innerHTML = ex.map(function(q){ return "<button class='pillbtn' type='button' data-q='" + esc(q) + "'>" + esc(q) + "</button>"; }).join(" ");

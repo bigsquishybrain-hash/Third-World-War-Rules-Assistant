@@ -3,7 +3,7 @@
    app.js is assembled from tools/src/p*.js by tools/assemble.py. */
 (function(){
 "use strict";
-var VERSION = "1.1.0";
+var VERSION = "1.2.0";
 var D = document, R = window.TW_RULES || [], CH = window.TW_CHARTS || [], SOP = window.TW_SOP || [], ER = window.TW_ERR || [];
 var BYN = {}; R.forEach(function(s, i){ s.i = i; BYN[s.n] = s; });
 var RB = R.filter(function(s){ return !s.b; }), PB = R.filter(function(s){ return s.b === "pb"; });
@@ -27,6 +27,10 @@ var GAMES = [["BfG", "Battle for Germany", ["BfG"], "101"], ["SF", "Southern Fro
   ["BfG+SF", "Battle for Germany + Southern Front", ["BfG", "SF"], "201"], ["BfG+AF", "Battle for Germany + Arctic Front", ["BfG", "AF"], "202"],
   ["WiE", "War in Europe", ["BfG", "SF", "AF"], "203"], ["CG", "The Combined Game", ["CG"], "204"]];
 var GB = {}; GAMES.forEach(function(g){ GB[g[0]] = g; });
+/* Game box: the boxed game; its scenarios (the GAMES rows above) fill the Scenario box. Expansions: add a row here listing their scenario ids. */
+var BOXES = [["TWW", "The Third World War", ["BfG", "SF", "AF", "PG", "BfG+SF", "BfG+AF", "WiE", "CG"]]];
+var BOXB = {}; BOXES.forEach(function(b){ BOXB[b[0]] = b; });
+var BOX = store.get("box", "TWW"); if(!BOXB[BOX]) BOX = BOXES[0][0];
 var GAME = store.get("game", "BfG"); if(!GB[GAME]) GAME = "BfG";
 var OPT = store.get("opt", {});
 /* scenarios = the Playbook sections under each game's "Scenarios" heading, minus General Information */
@@ -58,7 +62,11 @@ var MODEW = [];
 function optLabel(){ $("mOpt").textContent = "Optional rules: " + (optCount() ? optCount() + " on" : "none"); }
 function modeChanged(){ store.set("game", GAME); store.set("opt", OPT); store.set("scen", SCENS); optLabel(); MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
 function drawScen(){ var l = scensFor(GAME), cur = SCEN(); $("mScen").innerHTML = l.length ? l.map(function(s){ return "<option value='" + s.n + "'" + (s.n === cur ? " selected" : "") + ">" + esc(s.t) + "</option>"; }).join("") : "<option value=''>None listed</option>"; }
-$("mGame").innerHTML = GAMES.map(function(g){ return "<option value='" + g[0] + "'" + (g[0] === GAME ? " selected" : "") + ">" + esc(g[1]) + "</option>"; }).join("");
+function drawGames(){ var ids = BOXB[BOX][2]; if(ids.indexOf(GAME) < 0) GAME = ids[0];
+  $("mGame").innerHTML = ids.map(function(id){ var g = GB[id]; return "<option value='" + g[0] + "'" + (g[0] === GAME ? " selected" : "") + ">" + esc(g[1]) + "</option>"; }).join(""); }
+$("mBox").innerHTML = BOXES.map(function(b){ return "<option value='" + b[0] + "'" + (b[0] === BOX ? " selected" : "") + ">" + esc(b[1]) + "</option>"; }).join("");
+$("mBox").onchange = function(){ BOX = this.value; store.set("box", BOX); drawGames(); drawScen(); modeChanged(); };
+drawGames();
 $("mGame").onchange = function(){ GAME = this.value; drawScen(); modeChanged(); };
 $("mScen").onchange = function(){ SCENS[GAME] = this.value; modeChanged(); };
 $("optG").innerHTML = "<div class='small muted'>Ticked rules count as in play for search, the rule viewer, the turn tracker, the calculators and Ask.</div>" +
@@ -643,7 +651,7 @@ TABS.ask = function(el){
     "<p class='small muted' id='apiMsg'>Kept only in this browser on this device and sent only to api.anthropic.com. Each question bills your Anthropic account a few cents. A key saved in any of the other rules assistants on this site is reused.</p></details></div>";
   function info(){
     var opts = OPTROOTS.filter(function(k){ return OPT[k]; });
-    $("askInfo").innerHTML = "Answers come only from the Designer Signature Edition rules in play (" + esc(gameText()) + ", optional rules on: " + (opts.length ? opts.join(", ") : "none") + "), the Game Clarifications and the Playbook. Change the game and optional rules at the top.";
+    $("askInfo").innerHTML = "Answers come only from the Designer Signature Edition rules in play (" + esc(gameText()) + ", optional rules on: " + (opts.length ? opts.join(", ") : "none") + "), the Game Clarifications and the Playbook. Change the game, scenario and optional rules at the top.";
     var ex = ["How are combat odds and proficiency modifiers worked out?", "What happens when a unit retreats through an enemy ZOC?", "How does top cover protect a ground attack mission?", "When can NATO units move in the reserve impulse?"];
     if(SCEN()) ex.push("What are the special rules and victory conditions for this scenario?");
     $("askEx").innerHTML = ex.map(function(q){ return "<button class='pillbtn' type='button' data-q='" + esc(q) + "'>" + esc(q) + "</button>"; }).join(" ");
